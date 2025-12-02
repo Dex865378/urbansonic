@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URBANSONIC - City Noise Symphony</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Background Effects -->
+    <div class="grid-bg"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- Header -->
+        <header class="header">
+            <h1 class="logo">URBANSONIC</h1>
+            <p class="tagline">Transform city chaos into harmony</p>
+            <button id="gallery-btn" class="btn-gallery" style="display: none;">
+                📁 MY GALLERY
+            </button>
+        </header>
+
+        <!-- Main Screen -->
+        <div id="main-screen" class="screen active">
+            <div class="hero">
+                <div class="sound-wave-icon">
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                    <div class="wave"></div>
+                </div>
+                <h2>Your city has a hidden symphony</h2>
+                <p class="subtitle">Record urban sounds and watch them transform into music</p>
+                <button id="start-btn" class="btn-primary">
+                    <span class="btn-icon">🎙️</span>
+                    START RECORDING
+                </button>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🔊</div>
+                    <h3>Capture</h3>
+                    <p>Record 30s of city sounds</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎵</div>
+                    <h3>Transform</h3>
+                    <p>AI converts noise to music</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💾</div>
+                    <h3>Export</h3>
+                    <p>Download your symphony</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recording Screen -->
+        <div id="recording-screen" class="screen">
+            <div class="recording-container">
+                <h2>Recording...</h2>
+                <div class="timer" id="timer">30</div>
+
+                <!-- Visualizer -->
+                <canvas id="visualizer" width="800" height="400"></canvas>
+
+                <!-- Sound Layers Detected -->
+                <div class="sound-layers">
+                    <div class="layer" id="layer-bass">
+                        <span class="layer-icon">🔉</span>
+                        <span class="layer-name">Bass</span>
+                        <div class="layer-bar">
+                            <div class="layer-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="layer" id="layer-melody">
+                        <span class="layer-icon">🎹</span>
+                        <span class="layer-name">Melody</span>
+                        <div class="layer-bar">
+                            <div class="layer-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="layer" id="layer-rhythm">
+                        <span class="layer-icon">🥁</span>
+                        <span class="layer-name">Rhythm</span>
+                        <div class="layer-bar">
+                            <div class="layer-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="stop-btn" class="btn-secondary">STOP RECORDING</button>
+            </div>
+        </div>
+
+        <!-- Processing Screen -->
+        <div id="processing-screen" class="screen">
+            <div class="processing-container">
+                <div class="spinner"></div>
+                <h2>Transforming chaos into harmony...</h2>
+                <p id="processing-status">Analyzing frequencies...</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Player Screen -->
+        <div id="player-screen" class="screen">
+            <div class="player-container">
+                <h2>Your Urban Symphony</h2>
+
+                <!-- Waveform Display -->
+                <canvas id="waveform" width="800" height="200"></canvas>
+
+                <!-- Playback Controls -->
+                <div class="playback-controls">
+                    <button id="play-btn" class="btn-play">▶️ PLAY</button>
+                    <button id="pause-btn" class="btn-play" style="display: none;">⏸️ PAUSE</button>
+                    <div class="time-display">
+                        <span id="current-time">0:00</span> / <span id="total-time">0:30</span>
+                    </div>
+                </div>
+
+                <!-- Mixer -->
+                <div class="mixer">
+                    <div class="mixer-channel">
+                        <label>🔉 Bass</label>
+                        <input type="range" id="bass-volume" min="0" max="100" value="70" class="slider">
+                        <span class="volume-value">70%</span>
+                    </div>
+                    <div class="mixer-channel">
+                        <label>🎹 Melody</label>
+                        <input type="range" id="melody-volume" min="0" max="100" value="80" class="slider">
+                        <span class="volume-value">80%</span>
+                    </div>
+                    <div class="mixer-channel">
+                        <label>🥁 Rhythm</label>
+                        <input type="range" id="rhythm-volume" min="0" max="100" value="60" class="slider">
+                        <span class="volume-value">60%</span>
+                    </div>
+                </div>
+
+                <!-- Advanced Controls -->
+                <div class="advanced-controls">
+                    <h3>🎛️ Advanced Controls</h3>
+
+                    <div class="control-grid">
+                        <!-- Scale Selector -->
+                        <div class="control-group">
+                            <label>🎼 Musical Scale</label>
+                            <select id="scale-selector" class="select-input">
+                                <option value="pentatonic">Pentatonic (Default)</option>
+                                <option value="major">Major (Happy)</option>
+                                <option value="minor">Minor (Sad)</option>
+                                <option value="blues">Blues (Groovy)</option>
+                                <option value="chromatic">Chromatic (Experimental)</option>
+                                <option value="japanese">Japanese (Exotic)</option>
+                            </select>
+                        </div>
+
+                        <!-- Visualizer Mode -->
+                        <div class="control-group">
+                            <label>👁️ Visualizer Mode</label>
+                            <select id="visualizer-mode" class="select-input">
+                                <option value="waveform">Waveform</option>
+                                <option value="frequency">Frequency Bars</option>
+                                <option value="circular">Circular</option>
+                                <option value="particles">Particles</option>
+                            </select>
+                        </div>
+
+                        <!-- Tempo Control -->
+                        <div class="control-group">
+                            <label>⏱️ Tempo</label>
+                            <input type="range" id="tempo-control" min="50" max="150" value="100" class="slider">
+                            <span class="control-value" id="tempo-value">100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Audio Effects -->
+                    <div class="effects-panel">
+                        <h4>🎚️ Audio Effects</h4>
+                        <div class="effects-grid">
+                            <div class="effect-control">
+                                <label>
+                                    <input type="checkbox" id="reverb-toggle" class="effect-toggle">
+                                    🌊 Reverb
+                                </label>
+                                <input type="range" id="reverb-amount" min="0" max="100" value="30" class="slider"
+                                    disabled>
+                            </div>
+                            <div class="effect-control">
+                                <label>
+                                    <input type="checkbox" id="delay-toggle" class="effect-toggle">
+                                    🔁 Delay
+                                </label>
+                                <input type="range" id="delay-amount" min="0" max="100" value="40" class="slider"
+                                    disabled>
+                            </div>
+                            <div class="effect-control">
+                                <label>
+                                    <input type="checkbox" id="distortion-toggle" class="effect-toggle">
+                                    ⚡ Distortion
+                                </label>
+                                <input type="range" id="distortion-amount" min="0" max="100" value="20" class="slider"
+                                    disabled>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="actions">
+                    <button id="download-btn" class="btn-primary">
+                        <span class="btn-icon">💾</span>
+                        DOWNLOAD WAV
+                        <div class="hero">
+                            <div class="sound-wave-icon">
+                                <div class="wave"></div>
+                                <div class="wave"></div>
+                                <div class="wave"></div>
+                                <div class="wave"></div>
+                                <div class="wave"></div>
+                            </div>
+                            <h2>Your city has a hidden symphony</h2>
+                            <p class="subtitle">Record urban sounds and watch them transform into music</p>
+                            <button id="start-btn" class="btn-primary">
+                                <span class="btn-icon">🎙️</span>
+                                START RECORDING
+                            </button>
+                        </div>
+
+                        <div class="features">
+                            <div class="feature-card">
+                                <div class="feature-icon">🔊</div>
+                                <h3>Capture</h3>
+                                <p>Record 30s of city sounds</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">🎵</div>
+                                <h3>Transform</h3>
+                                <p>AI converts noise to music</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">💾</div>
+                                <h3>Export</h3>
+                                <p>Download your symphony</p>
+                            </div>
+                        </div>
+                </div>
+
+                <!-- Recording Screen -->
+                <div id="recording-screen" class="screen">
+                    <div class="recording-container">
+                        <h2>Recording...</h2>
+                        <div class="timer" id="timer">30</div>
+
+                        <!-- Visualizer -->
+                        <canvas id="visualizer" width="800" height="400"></canvas>
+
+                        <!-- Sound Layers Detected -->
+                        <div class="sound-layers">
+                            <div class="layer" id="layer-bass">
+                                <span class="layer-icon">🔉</span>
+                                <span class="layer-name">Bass</span>
+                                <div class="layer-bar">
+                                    <div class="layer-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="layer" id="layer-melody">
+                                <span class="layer-icon">🎹</span>
+                                <span class="layer-name">Melody</span>
+                                <div class="layer-bar">
+                                    <div class="layer-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="layer" id="layer-rhythm">
+                                <span class="layer-icon">🥁</span>
+                                <span class="layer-name">Rhythm</span>
+                                <div class="layer-bar">
+                                    <div class="layer-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="stop-btn" class="btn-secondary">STOP RECORDING</button>
+                    </div>
+                </div>
+
+                <!-- Processing Screen -->
+                <div id="processing-screen" class="screen">
+                    <div class="processing-container">
+                        <div class="spinner"></div>
+                        <h2>Transforming chaos into harmony...</h2>
+                        <p id="processing-status">Analyzing frequencies...</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Player Screen -->
+                <div id="player-screen" class="screen">
+                    <div class="player-container">
+                        <h2>Your Urban Symphony</h2>
+
+                        <!-- Waveform Display -->
+                        <canvas id="waveform" width="800" height="200"></canvas>
+
+                        <!-- Playback Controls -->
+                        <div class="playback-controls">
+                            <button id="play-btn" class="btn-play">▶️ PLAY</button>
+                            <button id="pause-btn" class="btn-play" style="display: none;">⏸️ PAUSE</button>
+                            <div class="time-display">
+                                <span id="current-time">0:00</span> / <span id="total-time">0:30</span>
+                            </div>
+                        </div>
+
+                        <!-- Mixer -->
+                        <div class="mixer">
+                            <div class="mixer-channel">
+                                <label>🔉 Bass</label>
+                                <input type="range" id="bass-volume" min="0" max="100" value="70" class="slider">
+                                <span class="volume-value">70%</span>
+                            </div>
+                            <div class="mixer-channel">
+                                <label>🎹 Melody</label>
+                                <input type="range" id="melody-volume" min="0" max="100" value="80" class="slider">
+                                <span class="volume-value">80%</span>
+                            </div>
+                            <div class="mixer-channel">
+                                <label>🥁 Rhythm</label>
+                                <input type="range" id="rhythm-volume" min="0" max="100" value="60" class="slider">
+                                <span class="volume-value">60%</span>
+                            </div>
+                        </div>
+
+                        <!-- Advanced Controls -->
+                        <div class="advanced-controls">
+                            <h3>🎛️ Advanced Controls</h3>
+
+                            <div class="control-grid">
+                                <!-- Scale Selector -->
+                                <div class="control-group">
+                                    <label>🎼 Musical Scale</label>
+                                    <select id="scale-selector" class="select-input">
+                                        <option value="pentatonic">Pentatonic (Default)</option>
+                                        <option value="major">Major (Happy)</option>
+                                        <option value="minor">Minor (Sad)</option>
+                                        <option value="blues">Blues (Groovy)</option>
+                                        <option value="chromatic">Chromatic (Experimental)</option>
+                                        <option value="japanese">Japanese (Exotic)</option>
+                                    </select>
+                                </div>
+
+                                <!-- Visualizer Mode -->
+                                <div class="control-group">
+                                    <label>👁️ Visualizer Mode</label>
+                                    <select id="visualizer-mode" class="select-input">
+                                        <option value="waveform">Waveform</option>
+                                        <option value="frequency">Frequency Bars</option>
+                                        <option value="circular">Circular</option>
+                                        <option value="particles">Particles</option>
+                                    </select>
+                                </div>
+
+                                <!-- Tempo Control -->
+                                <div class="control-group">
+                                    <label>⏱️ Tempo</label>
+                                    <input type="range" id="tempo-control" min="50" max="150" value="100"
+                                        class="slider">
+                                    <span class="control-value" id="tempo-value">100%</span>
+                                </div>
+                            </div>
+
+                            <!-- Audio Effects -->
+                            <div class="effects-panel">
+                                <h4>🎚️ Audio Effects</h4>
+                                <div class="effects-grid">
+                                    <div class="effect-control">
+                                        <label>
+                                            <input type="checkbox" id="reverb-toggle" class="effect-toggle">
+                                            🌊 Reverb
+                                        </label>
+                                        <input type="range" id="reverb-amount" min="0" max="100" value="30"
+                                            class="slider" disabled>
+                                    </div>
+                                    <div class="effect-control">
+                                        <label>
+                                            <input type="checkbox" id="delay-toggle" class="effect-toggle">
+                                            🔁 Delay
+                                        </label>
+                                        <input type="range" id="delay-amount" min="0" max="100" value="40"
+                                            class="slider" disabled>
+                                    </div>
+                                    <div class="effect-control">
+                                        <label>
+                                            <input type="checkbox" id="distortion-toggle" class="effect-toggle">
+                                            ⚡ Distortion
+                                        </label>
+                                        <input type="range" id="distortion-amount" min="0" max="100" value="20"
+                                            class="slider" disabled>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="actions">
+                            <button id="download-btn" class="btn-primary">
+                                <span class="btn-icon">💾</span>
+                                DOWNLOAD WAV
+                            </button>
+                            <button id="new-recording-btn" class="btn-secondary">
+                                🔄 NEW RECORDING
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gallery Screen -->
+                <div id="gallery-screen" class="screen">
+                    <div class="gallery-container">
+                        <h2>📁 Your Symphonies</h2>
+                        <p class="gallery-subtitle">Saved recordings from your urban explorations</p>
+
+                        <div id="gallery-grid" class="gallery-grid">
+                            <!-- Recordings will be added here dynamically -->
+                        </div>
+
+                        <div class="gallery-actions">
+                            <button class="btn-secondary" id="back-from-gallery-btn">
+                                ← BACK TO HOME
+                            </button>
+                            <button class="btn-primary" id="clear-gallery-btn"
+                                style="background: rgba(255, 0, 110, 0.3); border: 2px solid #ff006e;">
+                                🗑️ CLEAR ALL
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Audio Context (hidden) -->
+            <audio id="audio-player" style="display: none;"></audio>
+
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+            <script src="audio-exporter.js"></script>
+            <script src="audio-engine.js"></script>
+            <script src="visualizer.js"></script>
+            <script src="app.js"></script>
+</body>
+
+</html>
